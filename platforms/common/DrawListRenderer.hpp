@@ -77,14 +77,17 @@ namespace app::host
 		void update(const scripting::DrawList &list);
 
 		private:
-		/// One evan object and the colour its vertices were built with.
+		/// One evan object and the box its vertices were built from. The
+		/// shaders have no per-object matrix, so the pose is baked into the
+		/// vertices and the mesh is rebuilt when the box changes.
 		struct Slot {
 			std::shared_ptr<utility::graphic::Primitive> object;
 			std::size_t id = 0;
-			std::uint8_t r = 0;
-			std::uint8_t g = 0;
-			std::uint8_t b = 0;
+			scripting::DrawBox box;	   ///< What the mesh shows now
 		};
+
+		/// Remove the slot's object from the engine, if it has one.
+		void release(Slot &slot);
 
 		evan::Engine &_engine;		 ///< The engine drawn into
 		std::vector<Slot> _slots;	 ///< Created objects, reused by index

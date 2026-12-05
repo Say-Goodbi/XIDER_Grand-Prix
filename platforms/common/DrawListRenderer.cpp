@@ -73,15 +73,31 @@ namespace app::host
 		} };
 
 		/**
+		 * @brief The model matrix of a box: scale, then yaw, then place.
+		 * @param box The box.
+		 * @return The matrix.
+		 */
+		glm::mat4 modelMatrix(const scripting::DrawBox &box)
+		{
+			glm::mat4 model =
+				glm::translate(glm::mat4(1.0f), glm::vec3(box.x, box.y, box.z));
+			model = glm::rotate(model, box.yaw, glm::vec3(0.0f, 1.0f, 0.0f));
+			return glm::scale(model, glm::vec3(box.sx, box.sy, box.sz));
+		}
+
+		/**
 		 * @brief Build a unit cube centred on the origin, in one colour.
 		 * @param r Red.
 		 * @param g Green.
 		 * @param b Blue.
 		 * @return The mesh: 24 vertices (flat faces) and 36 indices.
 		 */
-		utility::graphic::Mesh buildCube(std::uint8_t r, std::uint8_t g,
-										 std::uint8_t b)
+		utility::graphic::Mesh buildCube(const scripting::DrawBox &box)
 		{
+			const std::uint8_t r  = box.r;
+			const std::uint8_t g  = box.g;
+			const std::uint8_t b  = box.b;
+			const glm::mat4 model = modelMatrix(box);
 			utility::graphic::Mesh mesh(
 				std::vector<utility::graphic::VertexF> {},
 				std::vector<std::uint32_t> {});
@@ -97,8 +113,11 @@ namespace app::host
 
 				for (const auto &corner: face.corners) {
 					utility::graphic::VertexF vertex;
-					vertex.setPosition(utility::graphic::PositionF(
-						corner[0], corner[1], corner[2]));
+					const glm::vec4 world = model
+						* glm::vec4(corner[0], corner[1], corner[2], 1.0f);
+
+					vertex.setPosition(
+						utility::graphic::PositionF(world.x, world.y, world.z));
 					vertex.setColor(color);
 					mesh.addVertex(vertex);
 				}
@@ -110,17 +129,12 @@ namespace app::host
 			return mesh;
 		}
 
-		/**
-		 * @brief The model matrix of a box: scale, then yaw, then place.
-		 * @param box The box.
-		 * @return The matrix.
-		 */
-		glm::mat4 modelMatrix(const scripting::DrawBox &box)
+		/// Whether two boxes would build the same mesh.
+		bool sameBox(const scripting::DrawBox &a, const scripting::DrawBox &b)
 		{
-			glm::mat4 model =
-				glm::translate(glm::mat4(1.0f), glm::vec3(box.x, box.y, box.z));
-			model = glm::rotate(model, box.yaw, glm::vec3(0.0f, 1.0f, 0.0f));
-			return glm::scale(model, glm::vec3(box.sx, box.sy, box.sz));
+			return a.x == b.x && a.y == b.y && a.z == b.z && a.yaw == b.yaw
+				&& a.sx == b.sx && a.sy == b.sy && a.sz == b.sz && a.r == b.r
+				&& a.g == b.g && a.b == b.b;
 		}
 	}	 // namespace
 
@@ -132,50 +146,42 @@ namespace app::host
 	DrawListRenderer::~DrawListRenderer()
 	{
 		for (Slot &slot: _slots) {
-			_engine.removeObject(slot.object, slot.id);
+			release(slot);
 		}
 	}
 
 	void DrawListRenderer::update(const scripting::DrawList &list)
 	{
-		for (std::size_t index = 0; index < list.boxes.size(); ++index) {
+		if (_slots.size() < list.boxes.size()) {
+			_slots.resize(list.boxes.size());
+		}
+		for (std::size_t index = 0; index < _slots.size(); ++index) {
+			Slot &slot = _slots[index];
+
+			if (index >= list.boxes.size()) {
+				release(slot);
+				continue;
+			}
 			const scripting::DrawBox &box = list.boxes[index];
 
-			if (index == _slots.size()) {
-				Slot slot;
-				slot.object = std::make_shared<utility::graphic::Primitive>(
-					std::vector<utility::graphic::Mesh> {
-						buildCube(box.r, box.g, box.b) });
-				slot.id = _engine.createObject(slot.object);
-				slot.r	= box.r;
-				slot.g	= box.g;
-				slot.b	= box.b;
-				_slots.push_back(slot);
+			if (slot.object && sameBox(slot.box, box)) {
+				continue;
 			}
-
-			Slot &slot = _slots[index];
-			if (slot.id == 0) {
-				continue;	 // creation failed; the engine logged it
-			}
-			if (slot.r != box.r || slot.g != box.g || slot.b != box.b) {
-				slot.object = std::make_shared<utility::graphic::Primitive>(
-					std::vector<utility::graphic::Mesh> {
-						buildCube(box.r, box.g, box.b) });
-				_engine.updateObject(slot.object, slot.id);
-				slot.r = box.r;
-				slot.g = box.g;
-				slot.b = box.b;
-			}
-			_engine.setObjectTransform(slot.id, modelMatrix(box));
+			// Objects with the same content share one GPU mesh, so a mesh is
+			// never edited in place: the object is replaced.
+			release(slot);
+			slot.box	= box;
+			slot.object = std::make_shared<utility::graphic::Primitive>(
+				std::vector<utility::graphic::Mesh> { buildCube(box) });
+			slot.id = _engine.createObject(slot.object);
 		}
+	}
 
-		// Boxes no longer in the list shrink to nothing.
-		const glm::mat4 hidden = glm::scale(glm::mat4(1.0f), glm::vec3(0.0f));
-		for (std::size_t index = list.boxes.size(); index < _slots.size();
-			 ++index) {
-			if (_slots[index].id != 0) {
-				_engine.setObjectTransform(_slots[index].id, hidden);
-			}
+	void DrawListRenderer::release(Slot &slot)
+	{
+		if (slot.object) {
+			_engine.removeObject(slot.object, slot.id);
+			slot.object.reset();
 		}
 	}
 
