@@ -58,7 +58,8 @@ start-up; presets are just other files):
 - **Style**: body model or primitive, colour, size, wheelbase.
 - **Sensors**: a list of `{type, mount, params}`. `mount` is a pose relative
   to the car. Several sensors of the same type are allowed.
-  - `lidar`: 2D planar scan, about 360 rays, field of view, range, rate,
+  - `lidar`: 2D planar scan over the front 120 degrees by default (only the
+    front matters for driving), about 72 rays, field of view, range, rate,
     optional noise.
   - `camera`: field of view, resolution, rate.
 - **Dynamics**: `max_speed`, `max_accel`, `max_brake`, `max_steer`,

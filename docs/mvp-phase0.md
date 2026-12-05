@@ -37,6 +37,9 @@ Verdict: possible, from the hosts and not from `src/`.
   (for example under `platforms/`), not two copies. This replaces the spec's
   "host-side routine" with a concrete place.
 
+guillaume has an `entities::Mesh` widget, but it shows a model file at a fixed
+size, so it does not suit boxes that move every frame.
+
 Left to try: build a car mesh, a box and a path quad, and move them from the
 desktop host for 120 frames. Check that the engine's own camera shows them.
 

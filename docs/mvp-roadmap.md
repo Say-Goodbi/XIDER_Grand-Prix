@@ -38,6 +38,14 @@ Nothing here ships. Each spike ends with a written answer in `docs/`.
 Exit: a short note per spike, and the issues filed on the libraries for what
 is missing (the evan render-to-texture request is already prepared).
 
+Phase 1 progress: `scripts/sim/` has the world, the 2D lidar and the car
+motion, tested by `sim.core`. A scan of 10 boxes in desktop CPython 3.9
+(PC, not the headset) takes 4.6 ms for 360 rays and 0.9 ms for 72 rays, so 72
+rays at 20 to 30 Hz is the starting point. The path (fixed and attached
+checkpoints) and the controller are written and tested headless by
+`sim.drive`: around a box, blocked in a pocket, following a moving shape
+past an obstacle without crossing its front.
+
 Findings so far are in [mvp-phase0.md](mvp-phase0.md). The draw-list renderer is
 host code shared by both hosts, outside `src/`, and lines are drawn as thin
 quads because evan has no line topology.
