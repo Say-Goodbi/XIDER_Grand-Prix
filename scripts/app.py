@@ -18,6 +18,9 @@ Keep hooks fast: they run on the main thread, inside the frame.
 """
 
 import host
+from sim.demo import Demo
+
+demo = Demo()
 
 
 def configure(settings):
@@ -51,8 +54,14 @@ def on_update(context):
     """
     seconds = int(context.elapsed_seconds)
     context.status = (
-        f"Python says: {context.clicks} click(s), running for {seconds} s"
+        f"Python says: {context.clicks} click(s), running for {seconds} s;"
+        f" car: {demo.status}"
     )
+
+    # Simulation: step it, then ask the host to draw it. The draw list is
+    # emptied before each call, so draw everything every frame.
+    demo.step(context.delta_seconds)
+    demo.draw(host.draw_box)
 
     # Commands are requests: the host closes the window after this frame.
     # if context.clicks >= 10:
