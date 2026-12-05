@@ -100,6 +100,21 @@ def test_target_lost():
     assert c.status == ctl.TARGET_LOST
 
 
+def test_slot_switch_keeps_the_car_close():
+    from sim.demo import Demo
+    for switch_at in (0.0, 3.0, 8.0, 12.0):
+        for presses in (1, 2):
+            d = Demo()
+            for k in range(int(21 / 0.05)):
+                if abs(k * 0.05 - switch_at) < 1e-6:
+                    for _ in range(presses):
+                        d.cycle_slot()
+                d.step(0.05)
+                assert d.world.inflated_distance(d.obstacle, d.car.x, d.car.y) > 0.0
+            dist = math.hypot(d.car.x - d.rider.x, d.car.y - d.rider.y)
+            assert dist < 4.0, (switch_at, presses, dist)
+
+
 for name, fn in list(globals().items()):
     if name.startswith("test_"):
         fn()

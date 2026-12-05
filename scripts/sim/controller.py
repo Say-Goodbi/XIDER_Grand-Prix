@@ -50,8 +50,8 @@ class Controller:
         dist = math.hypot(goal[0] - car.x, goal[1] - car.y)
         want = _wrap(math.atan2(goal[1] - car.y, goal[0] - car.x) - car.yaw)
 
-        if isinstance(cp, Attached) and dist < 0.3:
-            # In the slot: the direction to the goal is noise, hold the
+        if isinstance(cp, Attached) and dist < 1.0:
+            # Near the slot: the direction to the goal is noise (and may point back), hold the
             # followed shape's heading instead.
             want = _wrap(cp.shape.yaw - car.yaw)
         if abs(want) > self.fov / 2:  # goal outside the cone: turn towards it
@@ -59,12 +59,16 @@ class Controller:
 
         # The free heading closest to the wanted one. Headings that lead
         # ahead of a followed shape are not allowed: never cross its front.
+        need = min(dist, self.look)
+        if isinstance(cp, Attached) and dist < 1.0:
+            need = min(need, 0.3)  # the followed shape is beside us: not an obstacle
         best, best_err = None, math.inf
         for i in range(len(self.ranges)):
             a = -self.fov / 2 + self.fov * i / (len(self.ranges) - 1)
-            if not self._free(i, min(dist, self.look)):
+            if not self._free(i, need):
                 continue
-            if isinstance(cp, Attached) and self._crosses_front(cp, car.yaw + a):
+            if (isinstance(cp, Attached) and dist >= 1.0
+                    and self._crosses_front(cp, car.yaw + a)):
                 continue
             if abs(_wrap(a - want)) < best_err:
                 best, best_err = a, abs(_wrap(a - want))
@@ -90,15 +94,30 @@ class Controller:
         brake = math.sqrt(2 * car.accel * car.grip * 0.8 * room)
         if isinstance(cp, Attached):
             s = cp.shape
-            target = math.hypot(s.vx, s.vy) + 1.5 * dist
+            gap = dist
+            if dist < 1.0:  # near the slot: only the error along the shape's heading counts, and it can be negative (car ahead)
+                gap = ((goal[0] - car.x) * math.cos(s.yaw)
+                       + (goal[1] - car.y) * math.sin(s.yaw))
+            target = max(0.0, math.hypot(s.vx, s.vy) + 1.5 * gap)
+            if best_err > math.radians(40):
+                # The way to the slot is shut: drop back and let the shape
+                # move on instead of driving away from it at full speed.
+                target = min(target, 0.3 * math.hypot(s.vx, s.vy))
         else:
             target = car.max_speed * min(1.0, dist)
         car.step(min(target, brake), steer, dt)
 
     def _crosses_front(self, cp, heading):
-        """Would driving `look` metres this way put the car ahead of the shape?"""
+        """Would driving on this way put the car ahead of the shape?
+
+        Looks `look` metres ahead, but no further than the goal (at least
+        0.5 m): a car already in a side slot must be able to keep pace.
+        """
         s = cp.shape
-        px = self.car.x + self.look * math.cos(heading) - s.x
-        py = self.car.y + self.look * math.sin(heading) - s.y
+        goal = self.path.goal(self.world, self.car.x, self.car.y)
+        reach = min(self.look, max(0.5, math.hypot(goal[0] - self.car.x,
+                                                   goal[1] - self.car.y)))
+        px = self.car.x + reach * math.cos(heading) - s.x
+        py = self.car.y + reach * math.sin(heading) - s.y
         lx = px * math.cos(s.yaw) + py * math.sin(s.yaw)
         return lx > s.half_x

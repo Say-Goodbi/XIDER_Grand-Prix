@@ -18,7 +18,9 @@ class Attached:
         self.shape, self.standoff, self.slot = shape, standoff, slot
         self.car_half_len, self.car_half_width = car_half_len, car_half_width
 
-    def point(self, world):
+    def point(self, world, x=None, y=None):
+        """The slot point; given the car's position, a staging point first
+        when the car is behind the shape and must move sideways to a side slot."""
         s = self.shape
         gap = max(self.standoff, world.margin(s))
         if self.slot == "behind":
@@ -27,6 +29,13 @@ class Attached:
             side = 1.0 if self.slot == "left" else -1.0
             lx, ly = 0.0, side * (s.half_y + gap + self.car_half_width)
         c, n = math.cos(s.yaw), math.sin(s.yaw)
+        if x is not None and self.slot != "behind":
+            cx = (x - s.x) * c + (y - s.y) * n
+            cy = -(x - s.x) * n + (y - s.y) * c
+            clear = -(s.half_x + world.margin(s) + 0.3)
+            if cx < clear and abs(cy - ly) > 0.4:
+                # Slide over while still behind the inflated box, then catch up.
+                lx = min(cx + 1.5, clear)
         return s.x + lx * c - ly * n, s.y + lx * n + ly * c
 
 
@@ -57,7 +66,7 @@ class Path:
         while not self.finished:
             cp = self.current
             if isinstance(cp, Attached):
-                return cp.point(world)
+                return cp.point(world, x, y)
             if math.hypot(cp[0] - x, cp[1] - y) > self.reach:
                 return cp
             self.index += 1
