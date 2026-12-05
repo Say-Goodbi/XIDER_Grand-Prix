@@ -59,6 +59,11 @@
 #include <vector>
 
 #include <evan/Engine.hpp>
+#include <evan/glfw/IDesktopPlatform.hpp>
+
+#include <GLFW/glfw3.h>
+
+#include "DrawListRenderer.hpp"
 #include <evan/Error.hpp>
 #include <evan/FrameStats.hpp>
 #include <evan/IPlatform.hpp>
@@ -156,6 +161,45 @@ namespace
 		renderSettings.msaaSamples =
 			static_cast<VkSampleCountFlagBits>(settings.msaaSamples);
 		return renderSettings;
+	}
+
+	/**
+	 * @brief The mouse as a world-space ray, and its buttons.
+	 * @param platform The desktop platform that owns the window.
+	 * @param engine The engine whose view the ray starts from.
+	 * @return The pointer; `valid` is false when the cursor is outside the
+	 * viewport.
+	 */
+	app::scripting::Pointer readPointer(evan::IDesktopPlatform &platform,
+										evan::Engine &engine)
+	{
+		app::scripting::Pointer pointer;
+
+		try {
+			const auto ray =
+				engine.getView().viewPointToRay(platform.getMousePosition());
+			const auto origin = ray.getOrigin();
+			const auto dir	  = ray.getDirection();
+
+			pointer.valid	= true;
+			pointer.originX = origin.x;
+			pointer.originY = origin.y;
+			pointer.originZ = origin.z;
+			pointer.dirX	= dir.x;
+			pointer.dirY	= dir.y;
+			pointer.dirZ	= dir.z;
+		} catch (const std::exception &) {
+			// Outside the viewport (std::out_of_range): no ray this frame.
+		}
+		GLFWwindow *window = platform._window;
+
+		pointer.primaryDown =
+			glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+		pointer.secondaryDown =
+			glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS;
+		pointer.thirdDown  = glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS;
+		pointer.fourthDown = glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS;
+		return pointer;
 	}
 
 	/**
@@ -323,9 +367,12 @@ namespace
 
 		utility::DefaultSystemIO systemIo;
 		auto resources = std::make_shared<utility::RessourceProvider>(systemIo);
+		auto platform  = makePlatform(services.settings);
 		auto engine	   = std::make_unique<evan::Engine>(
-			   resources, makePlatform(services.settings),
-			   makeRenderSettings(services.settings));
+			   resources, platform, makeRenderSettings(services.settings));
+		// The window, for the mouse; null on a platform without one.
+		auto desktop =
+			std::dynamic_pointer_cast<evan::IDesktopPlatform>(platform);
 
 		// The engine settings the script proposed in configure(). guillaume
 		// owns the engine from the next statement on; the pointer stays
@@ -338,6 +385,10 @@ namespace
 
 		// The scenes are listed in src/Application.hpp.
 		app::Application application(resources, std::move(engine));
+
+		// Declared after the application, so it is destroyed first: it
+		// removes its objects from the engine guillaume owns.
+		app::host::DrawListRenderer drawList(*evanEngine);
 
 		// A session whose start hook failed does not enter its loop.
 		const mais::CallReport started = runtime.callOptional(
@@ -356,6 +407,10 @@ namespace
 
 		while (!application.shouldQuit() && !services.quitRequested) {
 			clock.tick(services.frame);
+			services.drawList.boxes.clear();
+			if (desktop) {
+				services.frame.pointer = readPointer(*desktop, *evanEngine);
+			}
 
 			// The script runs first, so what it writes is drawn this frame.
 			// ReportOnce prints the first failure of a streak and keeps the
@@ -367,6 +422,7 @@ namespace
 				reportScriptError("on_update", updated.error);
 			}
 			app::presentStatus(context);
+			drawList.update(services.drawList);
 
 			// One guillaume frame: events, layout, render, present.
 			application.routine();

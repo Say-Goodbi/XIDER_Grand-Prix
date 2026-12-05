@@ -6,6 +6,11 @@
         android:name="android.hardware.vr.headtracking"
         android:required="true" />
 
+    <!-- Passthrough: the cameras show the room behind the scene. -->
+    <uses-feature
+        android:name="com.oculus.feature.PASSTHROUGH"
+        android:required="false" />
+
     <!--
         The application is fully native (android.app.NativeActivity): there is
         no Java or Kotlin code.

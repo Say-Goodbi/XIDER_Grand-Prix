@@ -18,6 +18,11 @@ Keep hooks fast: they run on the main thread, inside the frame.
 """
 
 import host
+from sim.demo import Demo
+from sim.pick import Clicks, ground_hit
+
+demo = Demo()
+clicks = Clicks()
 
 
 def configure(settings):
@@ -51,8 +56,34 @@ def on_update(context):
     """
     seconds = int(context.elapsed_seconds)
     context.status = (
-        f"Python says: {context.clicks} click(s), running for {seconds} s"
+        f"Python says: {context.clicks} click(s), running for {seconds} s;"
+        f" car: {demo.status}"
     )
+    p = context.pointer
+    context.status += (
+        f"; pointer {'ok' if p.valid else 'none'}"
+        f"; view {demo.view}"
+    )
+
+    # Simulation: step it, then ask the host to draw it. The draw list is
+    # emptied before each call, so draw everything every frame.
+    # Left click adds a checkpoint, middle click adds an obstacle, on the floor.
+    pointer = context.pointer
+    spot = ground_hit(pointer, context.floor_y)
+    if spot is not None:
+        if clicks.pressed("left", pointer.primary_down):
+            demo.add_checkpoint(*spot)
+        if clicks.pressed("middle", pointer.secondary_down):
+            demo.add_obstacle(*spot)
+    if clicks.pressed("third", pointer.third_down):
+        demo.cycle_view()
+    if clicks.pressed("fourth", pointer.fourth_down):
+        demo.cycle_slot()
+    if spot is not None:  # a marker where the ray meets the floor
+        host.draw_box(spot[0], context.floor_y + 0.05, spot[1], 0.0,
+                      0.15, 0.1, 0.15, 255, 80, 80)
+    demo.step(context.delta_seconds)
+    demo.draw(host.draw_box, context.floor_y)
 
     # Commands are requests: the host closes the window after this frame.
     # if context.clicks >= 10:

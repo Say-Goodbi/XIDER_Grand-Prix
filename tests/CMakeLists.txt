@@ -11,6 +11,10 @@ target_link_libraries(${APP_NAME}_scripting_test PRIVATE
     ${APP_NAME}_scripting
 )
 
+# See the same property on the application: C extension modules need libpython
+# symbols from the executable.
+set_target_properties(${APP_NAME}_scripting_test PROPERTIES ENABLE_EXPORTS ON)
+
 # The application's real script: catches a syntax error or a hook that no
 # longer matches the bindings.
 add_test(NAME scripting.app_script
@@ -48,4 +52,21 @@ if(APP_ENABLE_GPU_TESTS)
         PASS_REGULAR_EXPRESSION "app.py: stopped after 120 frames"
         TIMEOUT 120
     )
+endif()
+
+# Python tests of the simulation core (scripts/sim), standard library only.
+find_program(PYTHON3_EXECUTABLE python3)
+if(PYTHON3_EXECUTABLE)
+    add_test(NAME sim.core
+        COMMAND ${PYTHON3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sim.py
+            ${CMAKE_SOURCE_DIR}/scripts
+    )
+    set_tests_properties(sim.core PROPERTIES
+        PASS_REGULAR_EXPRESSION "all sim checks passed")
+    add_test(NAME sim.drive
+        COMMAND ${PYTHON3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_drive.py
+            ${CMAKE_SOURCE_DIR}/scripts
+    )
+    set_tests_properties(sim.drive PROPERTIES
+        PASS_REGULAR_EXPRESSION "all drive checks passed")
 endif()
