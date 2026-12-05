@@ -59,6 +59,11 @@ def on_update(context):
         f"Python says: {context.clicks} click(s), running for {seconds} s;"
         f" car: {demo.status}"
     )
+    p = context.pointer
+    context.status += (
+        f"; pointer {'ok' if p.valid else 'none'}"
+        f" dir_y {p.dir_y:.2f} A {p.primary_down} B {p.secondary_down}"
+    )
 
     # Simulation: step it, then ask the host to draw it. The draw list is
     # emptied before each call, so draw everything every frame.
@@ -70,6 +75,9 @@ def on_update(context):
             demo.add_checkpoint(*spot)
         if clicks.pressed("middle", pointer.secondary_down):
             demo.add_obstacle(*spot)
+    if spot is not None:  # a marker where the ray meets the floor
+        host.draw_box(spot[0], context.floor_y + 0.05, spot[1], 0.0,
+                      0.15, 0.1, 0.15, 255, 80, 80)
     demo.step(context.delta_seconds)
     demo.draw(host.draw_box, context.floor_y)
 
