@@ -19,10 +19,10 @@ class Demo:
         self.age = 0.0
         self.world = World()
         self.rider = self.world.add(
-            Shape(1, "bicycle", 3.0, 0.0, half_x=0.9, half_y=0.3, vx=1.0))
+            Shape(1, "bicycle", 4.0, 0.0, half_x=0.9, half_y=0.3, vx=1.0))
         self.obstacle = self.world.add(
-            Shape(2, "static", 4.5, 0.0, half_x=0.4, half_y=0.4))
-        self.car = Car(x=0.5, y=0.0)
+            Shape(2, "static", 2.5, 0.0, half_x=0.4, half_y=0.4))
+        self.car = Car(x=-1.0, y=0.0)
         self.checkpoints = []
         path = Path([Attached(self.rider, standoff=1.0, slot="behind")])
         self.controller = Controller(self.world, self.car, path)
