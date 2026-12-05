@@ -75,9 +75,10 @@ namespace app::host
 					_pointer.dirZ	 = -(1.0f - 2.0f * (x * x + y * y));
 				} else if (auto button = std::dynamic_pointer_cast<
 							   utility::event::HandButtonEvent>(event);
-						   button && isPointingHand(*button)) {
+						   button) {
 					// evan reports no trigger: A and B stand in for the
-					// two clicks.
+					// two clicks. It never sets the hand of a button event,
+					// but A and B only exist on the right controller.
 					using Button = utility::event::HandButtonEvent::Button;
 					if (button->getButton() == Button::A) {
 						_pointer.primaryDown = button->isButtonPressed();
