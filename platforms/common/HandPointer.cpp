@@ -84,6 +84,10 @@ namespace app::host
 						_pointer.primaryDown = button->isButtonPressed();
 					} else if (button->getButton() == Button::B) {
 						_pointer.secondaryDown = button->isButtonPressed();
+					} else if (button->getButton() == Button::X) {
+						_pointer.thirdDown = button->isButtonPressed();
+					} else if (button->getButton() == Button::Y) {
+						_pointer.fourthDown = button->isButtonPressed();
 					}
 				}
 				if (previous) {

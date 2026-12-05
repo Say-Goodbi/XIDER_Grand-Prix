@@ -119,6 +119,26 @@ def test_grip_limits_turning():
     assert radius(0.2) > radius(1.0)
 
 
+def test_demo_view_and_slot():
+    from sim.demo import Demo
+    d = Demo()
+
+    def count(view):
+        d.view, boxes = view, []
+        d.step(0.05)
+        d.draw(lambda *a: boxes.append(a))
+        return len(boxes)
+    assert count("truth") < count("both")  # no lidar hits
+    assert count("sensed") < count("both")  # no rider or obstacle
+    d.cycle_view()
+    assert d.view == "both" or d.view in ("truth", "sensed")
+    slots = []
+    for _ in range(4):
+        slots.append(d.controller.path.current.slot)
+        d.cycle_slot()
+    assert slots == ["behind", "left", "right", "behind"], slots
+
+
 for name, fn in list(globals().items()):
     if name.startswith("test_"):
         fn()

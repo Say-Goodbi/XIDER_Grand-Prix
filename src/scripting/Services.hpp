@@ -80,6 +80,8 @@ namespace app::scripting
 		float dirZ		   = 0.0f;	   ///< Ray direction, Z
 		bool primaryDown   = false;	   ///< Main button (left mouse, trigger)
 		bool secondaryDown = false;	   ///< Second button (middle mouse)
+		bool thirdDown	   = false;	   ///< Third button (key 1, left X button)
+		bool fourthDown	   = false;	   ///< Fourth button (key 2, left Y button)
 	};
 
 	/**

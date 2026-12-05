@@ -4,15 +4,17 @@ import math
 
 from .car import Car
 from .controller import Controller
-from .path import Attached, Path
+from .path import SLOTS, Attached, Path
 from .world import Shape, World
 
+VIEWS = ("both", "truth", "sensed")
 CYCLE = 22.0  # seconds before the scene restarts
 ORIGIN = (-4.0, -1.5, -9.0)  # sim origin in host space (x, floor, z); the default desktop camera sits at 0,0,0 looking down -Z
 
 
 class Demo:
     def __init__(self):
+        self.view = "both"
         self.reset()
 
     def reset(self):
@@ -51,6 +53,16 @@ class Demo:
         self.world.add(Shape(100 + len(self.world.shapes), "static",
                              host_x - ox, host_z - oz, half_x=0.4, half_y=0.4))
 
+    def cycle_view(self):
+        """both -> truth (what exists) -> sensed (what the lidar sees)."""
+        self.view = VIEWS[(VIEWS.index(self.view) + 1) % len(VIEWS)]
+
+    def cycle_slot(self):
+        """Move the car's slot around the rider: behind, left, right."""
+        cp = self.controller.path.current
+        if isinstance(cp, Attached):
+            cp.slot = SLOTS[(SLOTS.index(cp.slot) + 1) % len(SLOTS)]
+
     @property
     def status(self):
         return self.controller.status
@@ -65,7 +77,7 @@ class Demo:
                      sx, height, sz, *color)
 
         box(0, 0, 0, 40, 0, 40, 0.02, (60, 60, 70))
-        for s in self.world.shapes:
+        for s in self.world.shapes if self.view != "sensed" else ():
             if s is self.rider:
                 height, color = 1.7, (80, 160, 240)
             else:
@@ -78,6 +90,8 @@ class Demo:
         c = self.car
         box(c.x, c.y, c.yaw, 0.6, 0, 0.4, 0.3, (230, 80, 60))
         # The lidar hits, as small boxes.
+        if self.view == "truth":
+            return
         half = self.controller.fov / 2
         n = len(self.controller.ranges)
         for i, r in enumerate(self.controller.ranges):

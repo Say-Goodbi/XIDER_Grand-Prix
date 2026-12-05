@@ -77,7 +77,9 @@ namespace app::scripting
 					.def_readonly("dir_y", &Pointer::dirY)
 					.def_readonly("dir_z", &Pointer::dirZ)
 					.def_readonly("primary_down", &Pointer::primaryDown)
-					.def_readonly("secondary_down", &Pointer::secondaryDown);
+					.def_readonly("secondary_down", &Pointer::secondaryDown)
+					.def_readonly("third_down", &Pointer::thirdDown)
+					.def_readonly("fourth_down", &Pointer::fourthDown);
 
 				py::class_<FrameContext>(host, "FrameContext")
 					.def_readonly("pointer", &FrameContext::pointer)

@@ -143,6 +143,7 @@ int main(int argc, char **argv)
 			services.frame.pointer.valid = true;
 			services.frame.pointer.dirY	 = -1.0f;
 			services.frame.pointer.primaryDown = true;
+			services.frame.pointer.thirdDown   = true;
 			expectOk(runtime
 						 .callOptional(
 							 mais::FailurePolicy::Stop, module, "on_update",
@@ -169,10 +170,10 @@ int main(int argc, char **argv)
 					   && services.settings.msaaSamples == 4
 					   && !services.settings.cameraControls,
 				   "configure writes the engine settings");
-			expect(
-				services.frame.status
-					== "frame 2, 2 clicks, pointer True -1.0 True floor -1.5",
-				"on_update reads index and clicks and writes status");
+			expect(services.frame.status
+					   == "frame 2, 2 clicks, pointer True -1.0 True floor "
+						  "-1.5 True False",
+				   "on_update reads index and clicks and writes status");
 			expect(services.quitRequested,
 				   "host.request_quit() sets the quit flag");
 			expect(services.drawList.boxes.size() == 3

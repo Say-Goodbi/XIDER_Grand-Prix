@@ -62,7 +62,7 @@ def on_update(context):
     p = context.pointer
     context.status += (
         f"; pointer {'ok' if p.valid else 'none'}"
-        f" dir_y {p.dir_y:.2f} A {p.primary_down} B {p.secondary_down}"
+        f"; view {demo.view}"
     )
 
     # Simulation: step it, then ask the host to draw it. The draw list is
@@ -75,6 +75,10 @@ def on_update(context):
             demo.add_checkpoint(*spot)
         if clicks.pressed("middle", pointer.secondary_down):
             demo.add_obstacle(*spot)
+    if clicks.pressed("third", pointer.third_down):
+        demo.cycle_view()
+    if clicks.pressed("fourth", pointer.fourth_down):
+        demo.cycle_slot()
     if spot is not None:  # a marker where the ray meets the floor
         host.draw_box(spot[0], context.floor_y + 0.05, spot[1], 0.0,
                       0.15, 0.1, 0.15, 255, 80, 80)

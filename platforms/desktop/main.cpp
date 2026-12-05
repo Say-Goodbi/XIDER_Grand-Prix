@@ -197,6 +197,8 @@ namespace
 			glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
 		pointer.secondaryDown =
 			glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS;
+		pointer.thirdDown  = glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS;
+		pointer.fourthDown = glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS;
 		return pointer;
 	}
 
