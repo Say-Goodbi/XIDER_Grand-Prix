@@ -90,8 +90,11 @@ namespace app::scripting
 	 * one field a script writes: the host shows it in the window.
 	 */
 	struct FrameContext {
-		Pointer pointer;			  ///< Pointing ray and buttons (read-only)
-		std::uint64_t index	  = 0;	  ///< Frame number, from 0 (read-only)
+		Pointer pointer;	///< Pointing ray and buttons (read-only)
+		/// Height of the floor in world space: below the default desktop
+		/// camera, at 0 in a headset's stage space (read-only)
+		float floorY		  = -1.5f;
+		std::uint64_t index	  = 0;		///< Frame number, from 0 (read-only)
 		double deltaSeconds	  = 0.0;	///< Time since last frame (read-only)
 		double elapsedSeconds = 0.0;	///< Time since start (read-only)
 		std::uint64_t clicks  = 0;		///< Clicks on the button (read-only)

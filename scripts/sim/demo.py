@@ -8,7 +8,7 @@ from .path import Attached, Path
 from .world import Shape, World
 
 CYCLE = 22.0  # seconds before the scene restarts
-ORIGIN = (-4.0, -1.5, -9.0)  # sim origin in host space; the default camera sits at 0,0,0 looking down -Z, so the floor is 1.5 m below it
+ORIGIN = (-4.0, -1.5, -9.0)  # sim origin in host space (x, floor, z); the default desktop camera sits at 0,0,0 looking down -Z
 
 
 class Demo:
@@ -55,9 +55,10 @@ class Demo:
     def status(self):
         return self.controller.status
 
-    def draw(self, draw_box):
+    def draw(self, draw_box, floor_y=ORIGIN[1]):
         """Call draw_box(x, y, z, yaw, sx, sy, sz, r, g, b) for every box."""
-        ox, oy, oz = ORIGIN
+        ox, _, oz = ORIGIN
+        oy = floor_y
 
         def box(shape_x, shape_y, theta, sx, sy, sz, height, color):
             draw_box(ox + shape_x, oy + height / 2, oz + shape_y, -theta,

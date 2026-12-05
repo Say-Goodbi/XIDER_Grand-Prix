@@ -81,6 +81,7 @@ namespace app::scripting
 
 				py::class_<FrameContext>(host, "FrameContext")
 					.def_readonly("pointer", &FrameContext::pointer)
+					.def_readonly("floor_y", &FrameContext::floorY)
 					.def_readonly("index", &FrameContext::index)
 					.def_readonly("delta_seconds", &FrameContext::deltaSeconds)
 					.def_readonly("elapsed_seconds",

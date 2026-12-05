@@ -79,6 +79,7 @@
 #include "AppContext.hpp"
 #include "Application.hpp"
 #include "DrawListRenderer.hpp"
+#include "HandPointer.hpp"
 #include "AssetTree.hpp"
 #include "Frame.hpp"
 #include "scripting/Scripting.hpp"
@@ -331,18 +332,25 @@ namespace
 		androidApp->userData = &platform->_appState;
 		androidApp->onAppCmd = handleCommand;
 
-		// For passthrough and hand tracking, enable evan's AR extensions here
-		// (platform->setOptionArExtensionsEnabled(true)) and declare the
-		// matching features in AndroidManifest.xml.
+		// Passthrough: the headset's cameras show the real world behind the
+		// scene, so the car drives in the room.
+		platform->setOptionArExtensionsEnabled(true);
 
 		// The scenes are listed in src/Application.hpp.
 		auto engine = std::make_unique<evan::Engine>(resources, platform);
 		evan::Engine *evanEngine = engine.get();
+		if (evanEngine->setAREnabled(true) != evan::Error::Ok) {
+			__android_log_print(ANDROID_LOG_WARN, logTag,
+								"passthrough is not available");
+		}
 		app::Application application(resources, std::move(engine));
 
 		// Declared after the application, so it is destroyed first: it
 		// removes its objects from the engine guillaume owns.
 		app::host::DrawListRenderer drawList(*evanEngine);
+
+		// The right controller's aim ray and trigger, for the scripts.
+		app::host::HandPointer handPointer(*evanEngine);
 
 		if (scripted) {
 			// A script whose start hook failed gets no other call.
@@ -372,6 +380,8 @@ namespace
 
 			clock.tick(services.frame);
 			services.drawList.boxes.clear();
+			services.frame.pointer = handPointer.pointer();
+			services.frame.floorY  = 0.0f;	  // stage space: the floor is y = 0
 
 			if (scripted) {
 				// The script runs first, so what it writes is drawn this

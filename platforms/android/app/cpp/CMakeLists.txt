@@ -60,6 +60,7 @@ add_library(${PROJECT_NAME} SHARED
     AssetTree.cpp
     main.cpp
     ${APP_ROOT_DIR}/platforms/common/DrawListRenderer.cpp
+    ${APP_ROOT_DIR}/platforms/common/HandPointer.cpp
 )
 
 target_include_directories(${PROJECT_NAME}

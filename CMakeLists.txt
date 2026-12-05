@@ -47,6 +47,7 @@ add_executable(${APP_NAME}
     platforms/desktop/main.cpp
     platforms/desktop/ScriptingTour.cpp
     platforms/common/DrawListRenderer.cpp
+    platforms/common/HandPointer.cpp
 )
 
 target_include_directories(${APP_NAME}
