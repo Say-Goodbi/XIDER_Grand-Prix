@@ -170,6 +170,12 @@ int main(int argc, char **argv)
 				   "on_update reads index and clicks and writes status");
 			expect(services.quitRequested,
 				   "host.request_quit() sets the quit flag");
+			expect(services.drawList.boxes.size() == 3
+					   && services.drawList.boxes[0].x == 1.0f
+					   && services.drawList.boxes[0].r == 255
+					   && services.drawList.boxes[0].g == 0
+					   && services.drawList.boxes[0].b == 7,
+				   "host.draw_box() appends a box and clamps its colour");
 
 			// A read-only field must stay read-only from Python.
 			const mais::Error readOnly =

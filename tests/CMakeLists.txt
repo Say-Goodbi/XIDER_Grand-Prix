@@ -11,6 +11,10 @@ target_link_libraries(${APP_NAME}_scripting_test PRIVATE
     ${APP_NAME}_scripting
 )
 
+# See the same property on the application: C extension modules need libpython
+# symbols from the executable.
+set_target_properties(${APP_NAME}_scripting_test PROPERTIES ENABLE_EXPORTS ON)
+
 # The application's real script: catches a syntax error or a hook that no
 # longer matches the bindings.
 add_test(NAME scripting.app_script

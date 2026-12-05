@@ -78,6 +78,7 @@
 
 #include "AppContext.hpp"
 #include "Application.hpp"
+#include "DrawListRenderer.hpp"
 #include "AssetTree.hpp"
 #include "Frame.hpp"
 #include "scripting/Scripting.hpp"
@@ -335,8 +336,13 @@ namespace
 		// matching features in AndroidManifest.xml.
 
 		// The scenes are listed in src/Application.hpp.
-		app::Application application(
-			resources, std::make_unique<evan::Engine>(resources, platform));
+		auto engine			 = std::make_unique<evan::Engine>(resources, platform);
+		evan::Engine *evanEngine = engine.get();
+		app::Application application(resources, std::move(engine));
+
+		// Declared after the application, so it is destroyed first: it
+		// removes its objects from the engine guillaume owns.
+		app::host::DrawListRenderer drawList(*evanEngine);
 
 		if (scripted) {
 			// A script whose start hook failed gets no other call.
@@ -365,6 +371,7 @@ namespace
 			}
 
 			clock.tick(services.frame);
+			services.drawList.boxes.clear();
 
 			if (scripted) {
 				// The script runs first, so what it writes is drawn this
@@ -381,6 +388,7 @@ namespace
 				app::writeDefaultStatus(services.frame);
 			}
 			app::presentStatus(context);
+			drawList.update(services.drawList);
 
 			// One guillaume frame: events, layout, render, present.
 			application.routine();

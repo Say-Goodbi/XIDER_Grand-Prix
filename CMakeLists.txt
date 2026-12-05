@@ -46,6 +46,12 @@ add_subdirectory(src)
 add_executable(${APP_NAME}
     platforms/desktop/main.cpp
     platforms/desktop/ScriptingTour.cpp
+    platforms/common/DrawListRenderer.cpp
+)
+
+target_include_directories(${APP_NAME}
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/platforms/common
 )
 
 target_compile_definitions(${APP_NAME}
@@ -66,8 +72,12 @@ target_link_libraries(${APP_NAME}
         evan
 )
 
+# Export the host's own symbols: Python's C extension modules (math, json's
+# accelerator, ...) resolve libpython symbols from the executable, which the
+# embedded interpreter is linked into.
 set_target_properties(${APP_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+    ENABLE_EXPORTS ON
 )
 
 if(APP_DEV_MODE)

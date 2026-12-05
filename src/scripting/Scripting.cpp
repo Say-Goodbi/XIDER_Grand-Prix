@@ -84,6 +84,31 @@ namespace app::scripting
 						services.quitRequested = true;
 					},
 					"Ask the application to close after the current frame.");
+
+				// The host empties the list before each on_update and draws
+				// what is added; a full list refuses the box.
+				host.def(
+					"draw_box",
+					[&services](float x, float y, float z, float yaw, float sx,
+								float sy, float sz, int r, int g, int b) {
+						auto &boxes = services.drawList.boxes;
+
+						if (boxes.size() >= DrawList::maxBoxes) {
+							return false;
+						}
+						const auto channel = [](int value) {
+							return static_cast<std::uint8_t>(
+								value < 0 ? 0 : (value > 255 ? 255 : value));
+						};
+						boxes.push_back({ x, y, z, yaw, sx, sy, sz, channel(r),
+										  channel(g), channel(b) });
+						return true;
+					},
+					py::arg("x"), py::arg("y"), py::arg("z"), py::arg("yaw"),
+					py::arg("sx"), py::arg("sy"), py::arg("sz"), py::arg("r"),
+					py::arg("g"), py::arg("b"),
+					"Draw an oriented box this frame. Returns False when the "
+					"list is full.");
 			});
 	}
 

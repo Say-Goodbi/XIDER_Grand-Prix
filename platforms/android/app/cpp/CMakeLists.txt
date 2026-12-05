@@ -59,6 +59,12 @@ target_include_directories(native_app_glue
 add_library(${PROJECT_NAME} SHARED
     AssetTree.cpp
     main.cpp
+    ${APP_ROOT_DIR}/platforms/common/DrawListRenderer.cpp
+)
+
+target_include_directories(${PROJECT_NAME}
+    PRIVATE
+        ${APP_ROOT_DIR}/platforms/common
 )
 
 target_compile_definitions(${PROJECT_NAME}

@@ -59,6 +59,8 @@
 #include <vector>
 
 #include <evan/Engine.hpp>
+
+#include "DrawListRenderer.hpp"
 #include <evan/Error.hpp>
 #include <evan/FrameStats.hpp>
 #include <evan/IPlatform.hpp>
@@ -339,6 +341,10 @@ namespace
 		// The scenes are listed in src/Application.hpp.
 		app::Application application(resources, std::move(engine));
 
+		// Declared after the application, so it is destroyed first: it
+		// removes its objects from the engine guillaume owns.
+		app::host::DrawListRenderer drawList(*evanEngine);
+
 		// A session whose start hook failed does not enter its loop.
 		const mais::CallReport started = runtime.callOptional(
 			mais::FailurePolicy::Stop, scriptModule, "on_start",
@@ -356,6 +362,7 @@ namespace
 
 		while (!application.shouldQuit() && !services.quitRequested) {
 			clock.tick(services.frame);
+			services.drawList.boxes.clear();
 
 			// The script runs first, so what it writes is drawn this frame.
 			// ReportOnce prints the first failure of a streak and keeps the
@@ -367,6 +374,7 @@ namespace
 				reportScriptError("on_update", updated.error);
 			}
 			app::presentStatus(context);
+			drawList.update(services.drawList);
 
 			// One guillaume frame: events, layout, render, present.
 			application.routine();

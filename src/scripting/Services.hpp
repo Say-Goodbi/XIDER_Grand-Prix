@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -78,6 +79,39 @@ namespace app::scripting
 	};
 
 	/**
+	 * @brief One oriented box a script asks the host to draw.
+	 *
+	 * Plain values in world units, with no dependency on an engine. The host
+	 * decides how to draw it. `yaw` turns the box around the vertical axis
+	 * (Y), in radians.
+	 */
+	struct DrawBox {
+		float x	  = 0.0f;	///< Centre, X
+		float y	  = 0.0f;	///< Centre, Y (up)
+		float z	  = 0.0f;	///< Centre, Z
+		float yaw = 0.0f;	///< Rotation around Y, in radians
+		float sx  = 1.0f;	///< Size along the box's own X
+		float sy  = 1.0f;	///< Size along Y
+		float sz  = 1.0f;	///< Size along the box's own Z
+		std::uint8_t r = 255;	 ///< Red
+		std::uint8_t g = 255;	 ///< Green
+		std::uint8_t b = 255;	 ///< Blue
+	};
+
+	/**
+	 * @brief The boxes a script wants drawn this frame.
+	 *
+	 * The host empties it before each `on_update`, and draws what the script
+	 * added. The list is capped so a script cannot flood the renderer.
+	 */
+	struct DrawList {
+		/// Most boxes kept; a further `draw_box` is refused.
+		static constexpr std::size_t maxBoxes = 512;
+
+		std::vector<DrawBox> boxes;	   ///< The boxes, in the order added
+	};
+
+	/**
 	 * @brief Everything the bindings reach.
 	 *
 	 * Owned by the host. It must be created before the mais::ScriptRuntime and
@@ -87,6 +121,7 @@ namespace app::scripting
 		Settings settings;			   ///< The proposal handed to `configure`
 		FrameContext frame;			   ///< The context handed to the hooks
 		bool quitRequested = false;	   ///< Set by `host.request_quit()`
+		DrawList drawList;			   ///< Filled by `host.draw_box()`
 	};
 
 	/**
