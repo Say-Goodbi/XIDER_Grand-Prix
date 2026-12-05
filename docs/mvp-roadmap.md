@@ -38,6 +38,10 @@ Nothing here ships. Each spike ends with a written answer in `docs/`.
 Exit: a short note per spike, and the issues filed on the libraries for what
 is missing (the evan render-to-texture request is already prepared).
 
+Findings so far are in [mvp-phase0.md](mvp-phase0.md). The draw-list renderer is
+host code shared by both hosts, outside `src/`, and lines are drawn as thin
+quads because evan has no line topology.
+
 ## Phase 1: simulation core (Python, no UI)
 
 Python in `scripts/sim/`, standard library only, valid on the desktop Python
