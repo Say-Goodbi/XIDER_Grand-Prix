@@ -12,6 +12,7 @@ from sim.path import Attached, Path
 from sim.world import Shape, World
 
 DT = 0.05
+CYCLE_CHECK = 19.0  # seconds to drive the drawn path
 
 
 def drive(world, car, path, seconds, on_tick=None):
@@ -71,6 +72,22 @@ def test_follow_behind_with_obstacle():
     assert max(front) <= rider.half_x, max(front)  # never ahead of the rider
     final = front[-1]
     assert -4.0 < final < -1.5, final  # back in its slot
+
+
+def test_drawn_path_past_obstacle():
+    from sim.demo import Demo
+    d = Demo()
+    d.add_obstacle(0, -4)  # host-space floor points, as the mouse gives them
+    d.add_checkpoint(-3, -4)
+    d.add_checkpoint(3, -4)
+    gap = math.inf
+    for _ in range(int(CYCLE_CHECK / DT)):
+        d.step(DT)
+        gap = min(gap, *(d.world.inflated_distance(s, d.car.x, d.car.y)
+                         for s in d.world.shapes))
+    assert d.status == ctl.FINISHED, d.status
+    assert gap > 0.0, gap
+    assert d.rider not in d.world.shapes  # the drawn path replaces the rider
 
 
 def test_target_lost():

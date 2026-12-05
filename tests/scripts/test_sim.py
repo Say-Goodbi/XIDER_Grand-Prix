@@ -8,6 +8,7 @@ sys.path.insert(0, sys.argv[1])
 from sim.car import Car
 from sim.lidar import scan
 from sim.path import Attached, Path
+from sim.pick import Clicks, ground_hit
 from sim.world import Shape, World
 
 
@@ -77,6 +78,24 @@ def test_path_advances():
     assert p.goal(w, 0, 0) == (1, 0)
     assert p.goal(w, 0.9, 0) == (2, 0)
     assert p.goal(w, 2, 0) is None and p.finished
+    p.add((5, 0))  # a finished path resumes towards the new point
+    assert not p.finished and p.goal(w, 2, 0) == (5, 0)
+
+
+def test_ground_hit():
+    class P:
+        valid = True
+        origin_x, origin_y, origin_z = 1.0, 2.0, 3.0
+        dir_x, dir_y, dir_z = 0.5, -1.0, 0.0
+
+    assert ground_hit(P) == (2.0, 3.0)
+    P.dir_y = 1.0  # looking up: never reaches the floor
+    assert ground_hit(P) is None
+    P.dir_y, P.valid = -1.0, False
+    assert ground_hit(P) is None
+    c = Clicks()
+    assert [c.pressed("a", d) for d in (False, True, True, False, True)] == [
+        False, True, False, False, True]
 
 
 def test_car_limits():

@@ -18,9 +18,11 @@ Keep hooks fast: they run on the main thread, inside the frame.
 """
 
 import host
-from sim.demo import Demo
+from sim.demo import ORIGIN, Demo
+from sim.pick import Clicks, ground_hit
 
 demo = Demo()
+clicks = Clicks()
 
 
 def configure(settings):
@@ -60,6 +62,14 @@ def on_update(context):
 
     # Simulation: step it, then ask the host to draw it. The draw list is
     # emptied before each call, so draw everything every frame.
+    # Left click adds a checkpoint, middle click adds an obstacle, on the floor.
+    pointer = context.pointer
+    spot = ground_hit(pointer, ORIGIN[1])
+    if spot is not None:
+        if clicks.pressed("left", pointer.primary_down):
+            demo.add_checkpoint(*spot)
+        if clicks.pressed("middle", pointer.secondary_down):
+            demo.add_obstacle(*spot)
     demo.step(context.delta_seconds)
     demo.draw(host.draw_box)
 

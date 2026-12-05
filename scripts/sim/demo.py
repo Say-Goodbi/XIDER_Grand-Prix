@@ -8,7 +8,7 @@ from .path import Attached, Path
 from .world import Shape, World
 
 CYCLE = 22.0  # seconds before the scene restarts
-ORIGIN = (-6.0, 0.0, -4.0)  # where the sim origin sits in the host's space
+ORIGIN = (-4.0, -1.5, -9.0)  # sim origin in host space; the default camera sits at 0,0,0 looking down -Z, so the floor is 1.5 m below it
 
 
 class Demo:
@@ -23,16 +23,33 @@ class Demo:
         self.obstacle = self.world.add(
             Shape(2, "static", 4.5, 0.0, half_x=0.4, half_y=0.4))
         self.car = Car(x=0.5, y=0.0)
+        self.checkpoints = []
         path = Path([Attached(self.rider, standoff=1.0, slot="behind")])
         self.controller = Controller(self.world, self.car, path)
 
     def step(self, dt):
         dt = min(dt, 0.1)  # a long frame must not blow up the integration
         self.age += dt
-        if self.age > CYCLE:
+        if self.age > CYCLE and not self.checkpoints:  # never wipe a drawing
             self.reset()
         self.world.step(dt)
         self.controller.step(dt)
+
+    def add_checkpoint(self, host_x, host_z):
+        """Add a fixed checkpoint (host-space floor point); the car switches
+        from following the rider to the drawn path."""
+        ox, _, oz = ORIGIN
+        point = (host_x - ox, host_z - oz)
+        if not self.checkpoints:
+            self.controller.path = Path([])  # leave the rider
+            self.world.shapes.remove(self.rider)  # the rider rides away
+        self.checkpoints.append(point)
+        self.controller.path.add(point)
+
+    def add_obstacle(self, host_x, host_z):
+        ox, _, oz = ORIGIN
+        self.world.add(Shape(100 + len(self.world.shapes), "static",
+                             host_x - ox, host_z - oz, half_x=0.4, half_y=0.4))
 
     @property
     def status(self):
@@ -47,10 +64,16 @@ class Demo:
                      sx, height, sz, *color)
 
         box(0, 0, 0, 40, 0, 40, 0.02, (60, 60, 70))
-        for s, height, color in (
-                (self.rider, 1.7, (80, 160, 240)),
-                (self.obstacle, 0.8, (240, 200, 60))):
+        for s in self.world.shapes:
+            if s is self.rider:
+                height, color = 1.7, (80, 160, 240)
+            else:
+                height, color = 0.8, (240, 200, 60)
             box(s.x, s.y, s.yaw, 2 * s.half_x, 0, 2 * s.half_y, height, color)
+        for i, (x, y) in enumerate(self.checkpoints):
+            reached = i < self.controller.path.index
+            box(x, y, 0, 0.3, 0, 0.3, 0.05,
+                (120, 120, 120) if reached else (255, 255, 255))
         c = self.car
         box(c.x, c.y, c.yaw, 0.6, 0, 0.4, 0.3, (230, 80, 60))
         # The lidar hits, as small boxes.

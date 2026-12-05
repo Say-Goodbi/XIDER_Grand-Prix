@@ -37,6 +37,10 @@ class Path:
         self.checkpoints = list(checkpoints)
         self.loop, self.reach, self.index = loop, reach, 0
 
+    def add(self, checkpoint):
+        """Append a checkpoint; a finished path resumes towards it."""
+        self.checkpoints.append(checkpoint)
+
     @property
     def finished(self):
         return self.index >= len(self.checkpoints)
