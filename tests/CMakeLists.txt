@@ -53,3 +53,20 @@ if(APP_ENABLE_GPU_TESTS)
         TIMEOUT 120
     )
 endif()
+
+# Python tests of the simulation core (scripts/sim), standard library only.
+find_program(PYTHON3_EXECUTABLE python3)
+if(PYTHON3_EXECUTABLE)
+    add_test(NAME sim.core
+        COMMAND ${PYTHON3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sim.py
+            ${CMAKE_SOURCE_DIR}/scripts
+    )
+    set_tests_properties(sim.core PROPERTIES
+        PASS_REGULAR_EXPRESSION "all sim checks passed")
+    add_test(NAME sim.drive
+        COMMAND ${PYTHON3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_drive.py
+            ${CMAKE_SOURCE_DIR}/scripts
+    )
+    set_tests_properties(sim.drive PROPERTIES
+        PASS_REGULAR_EXPRESSION "all drive checks passed")
+endif()

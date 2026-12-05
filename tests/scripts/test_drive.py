@@ -1,0 +1,89 @@
+"""Headless drives of scripts/sim: python3 test_drive.py <scripts-dir>."""
+
+import math
+import sys
+
+sys.path.insert(0, sys.argv[1])
+
+from sim import controller as ctl
+from sim.car import Car
+from sim.controller import Controller
+from sim.path import Attached, Path
+from sim.world import Shape, World
+
+DT = 0.05
+
+
+def drive(world, car, path, seconds, on_tick=None):
+    c = Controller(world, car, path)
+    seen = set()
+    min_gap = math.inf
+    for k in range(int(seconds / DT)):
+        world.step(DT)
+        c.step(DT)
+        seen.add(c.status)
+        for s in world.shapes:
+            min_gap = min(min_gap, world.inflated_distance(s, car.x, car.y))
+        if on_tick:
+            on_tick(k, c)
+        if c.status == ctl.FINISHED:
+            break
+    return c, seen, min_gap
+
+
+def test_fixed_path_around_box():
+    w = World()
+    w.add(Shape(1, "static", 5, 0, half_x=0.5, half_y=0.5))
+    car = Car()
+    path = Path([(10, 0), (10, 4)])
+    c, seen, gap = drive(w, car, path, 40)
+    assert c.status == ctl.FINISHED, (c.status, car.x, car.y)
+    assert gap > 0.0, gap  # never entered the inflated hitbox
+    assert ctl.RECOVERING in seen
+
+
+def test_blocked_by_wall():
+    w = World()
+    # A pocket: wall ahead and walls on both sides, nowhere free to go.
+    w.add(Shape(1, "static", 3, 0, half_x=0.2, half_y=3))
+    w.add(Shape(2, "static", 1.5, 1.5, half_x=1.7, half_y=0.2))
+    w.add(Shape(3, "static", 1.5, -1.5, half_x=1.7, half_y=0.2))
+    c, seen, gap = drive(w, Car(), Path([(10, 0)]), 20)
+    assert c.status == ctl.BLOCKED and c.car.speed == 0.0, c.status
+    assert gap > 0.0
+
+
+def test_follow_behind_with_obstacle():
+    w = World()
+    rider = w.add(Shape(1, "bicycle", 4, 0, half_x=0.9, half_y=0.3, vx=1.0))
+    w.add(Shape(2, "static", 2.5, 0, half_x=0.4, half_y=0.4))  # in the way
+    car = Car(x=-1.0)
+    path = Path([Attached(rider, standoff=1.0, slot="behind")])
+    front = []
+
+    def tick(k, c):
+        px, py = car.x - rider.x, car.y - rider.y
+        front.append(px * math.cos(rider.yaw) + py * math.sin(rider.yaw))
+
+    c, seen, gap = drive(w, car, path, 25, tick)
+    assert gap > 0.0, gap
+    assert ctl.RECOVERING in seen, seen
+    assert max(front) <= rider.half_x, max(front)  # never ahead of the rider
+    final = front[-1]
+    assert -4.0 < final < -1.5, final  # back in its slot
+
+
+def test_target_lost():
+    w = World()
+    rider = w.add(Shape(1, "person", 3, 0, vx=0.5))
+    car = Car()
+    c = Controller(w, car, Path([Attached(rider)]))
+    w.shapes.remove(rider)
+    c.step(DT)
+    assert c.status == ctl.TARGET_LOST
+
+
+for name, fn in list(globals().items()):
+    if name.startswith("test_"):
+        fn()
+print("all drive checks passed")
