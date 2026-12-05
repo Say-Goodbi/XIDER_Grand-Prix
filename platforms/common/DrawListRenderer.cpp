@@ -50,17 +50,26 @@ namespace app::host
 		// Counter-clockwise seen from outside.
 		constexpr std::array<Face, 6> faces = { {
 			{ { { { -h, -h, h }, { h, -h, h }, { h, h, h }, { -h, h, h } } },
-			  0.85f },	 // +Z
-			{ { { { h, -h, -h }, { -h, -h, -h }, { -h, h, -h }, { h, h, -h } } },
-			  0.55f },	 // -Z
+			  0.85f },	  // +Z
+			{ { { { h, -h, -h },
+				  { -h, -h, -h },
+				  { -h, h, -h },
+				  { h, h, -h } } },
+			  0.55f },	  // -Z
 			{ { { { h, -h, h }, { h, -h, -h }, { h, h, -h }, { h, h, h } } },
-			  0.70f },	 // +X
-			{ { { { -h, -h, -h }, { -h, -h, h }, { -h, h, h }, { -h, h, -h } } },
-			  0.60f },	 // -X
+			  0.70f },	  // +X
+			{ { { { -h, -h, -h },
+				  { -h, -h, h },
+				  { -h, h, h },
+				  { -h, h, -h } } },
+			  0.60f },	  // -X
 			{ { { { -h, h, h }, { h, h, h }, { h, h, -h }, { -h, h, -h } } },
-			  1.00f },	 // +Y
-			{ { { { -h, -h, -h }, { h, -h, -h }, { h, -h, h }, { -h, -h, h } } },
-			  0.40f },	 // -Y
+			  1.00f },	  // +Y
+			{ { { { -h, -h, -h },
+				  { h, -h, -h },
+				  { h, -h, h },
+				  { -h, -h, h } } },
+			  0.40f },	  // -Y
 		} };
 
 		/**
@@ -80,9 +89,8 @@ namespace app::host
 
 			for (const Face &face: faces) {
 				const auto shade = [&](std::uint8_t channel) {
-					return static_cast<std::uint8_t>(
-						std::lround(static_cast<float>(channel)
-									* face.brightness));
+					return static_cast<std::uint8_t>(std::lround(
+						static_cast<float>(channel) * face.brightness));
 				};
 				const utility::graphic::Color32Bit color(shade(r), shade(g),
 														 shade(b), 255);
@@ -94,8 +102,7 @@ namespace app::host
 					vertex.setColor(color);
 					mesh.addVertex(vertex);
 				}
-				for (const std::uint32_t index:
-					 { 0u, 1u, 2u, 0u, 2u, 3u }) {
+				for (const std::uint32_t index: { 0u, 1u, 2u, 0u, 2u, 3u }) {
 					mesh.addIndex(base + index);
 				}
 				base += 4;
@@ -137,8 +144,8 @@ namespace app::host
 			if (index == _slots.size()) {
 				Slot slot;
 				slot.object = std::make_shared<utility::graphic::Primitive>(
-					std::vector<utility::graphic::Mesh> { buildCube(
-						box.r, box.g, box.b) });
+					std::vector<utility::graphic::Mesh> {
+						buildCube(box.r, box.g, box.b) });
 				slot.id = _engine.createObject(slot.object);
 				slot.r	= box.r;
 				slot.g	= box.g;
@@ -152,8 +159,8 @@ namespace app::host
 			}
 			if (slot.r != box.r || slot.g != box.g || slot.b != box.b) {
 				slot.object = std::make_shared<utility::graphic::Primitive>(
-					std::vector<utility::graphic::Mesh> { buildCube(
-						box.r, box.g, box.b) });
+					std::vector<utility::graphic::Mesh> {
+						buildCube(box.r, box.g, box.b) });
 				_engine.updateObject(slot.object, slot.id);
 				slot.r = box.r;
 				slot.g = box.g;

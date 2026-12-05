@@ -336,7 +336,7 @@ namespace
 		// matching features in AndroidManifest.xml.
 
 		// The scenes are listed in src/Application.hpp.
-		auto engine			 = std::make_unique<evan::Engine>(resources, platform);
+		auto engine = std::make_unique<evan::Engine>(resources, platform);
 		evan::Engine *evanEngine = engine.get();
 		app::Application application(resources, std::move(engine));
 

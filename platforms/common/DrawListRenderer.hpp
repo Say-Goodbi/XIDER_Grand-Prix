@@ -53,7 +53,7 @@ namespace app::host
 	 */
 	class DrawListRenderer
 	{
-	public:
+		public:
 		/**
 		 * @brief Create a renderer that draws into an engine.
 		 * @param engine The engine; not owned.
@@ -65,7 +65,7 @@ namespace app::host
 		 */
 		~DrawListRenderer();
 
-		DrawListRenderer(const DrawListRenderer &)			   = delete;
+		DrawListRenderer(const DrawListRenderer &)			  = delete;
 		DrawListRenderer &operator=(const DrawListRenderer &) = delete;
 
 		/**
@@ -76,7 +76,7 @@ namespace app::host
 		 */
 		void update(const scripting::DrawList &list);
 
-	private:
+		private:
 		/// One evan object and the colour its vertices were built with.
 		struct Slot {
 			std::shared_ptr<utility::graphic::Primitive> object;
@@ -86,8 +86,8 @@ namespace app::host
 			std::uint8_t b = 0;
 		};
 
-		evan::Engine &_engine;		///< The engine drawn into
-		std::vector<Slot> _slots;	///< Created objects, reused by index
+		evan::Engine &_engine;		 ///< The engine drawn into
+		std::vector<Slot> _slots;	 ///< Created objects, reused by index
 	};
 
 }	 // namespace app::host

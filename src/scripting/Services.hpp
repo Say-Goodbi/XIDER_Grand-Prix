@@ -86,16 +86,16 @@ namespace app::scripting
 	 * (Y), in radians.
 	 */
 	struct DrawBox {
-		float x	  = 0.0f;	///< Centre, X
-		float y	  = 0.0f;	///< Centre, Y (up)
-		float z	  = 0.0f;	///< Centre, Z
-		float yaw = 0.0f;	///< Rotation around Y, in radians
-		float sx  = 1.0f;	///< Size along the box's own X
-		float sy  = 1.0f;	///< Size along Y
-		float sz  = 1.0f;	///< Size along the box's own Z
-		std::uint8_t r = 255;	 ///< Red
-		std::uint8_t g = 255;	 ///< Green
-		std::uint8_t b = 255;	 ///< Blue
+		float x		   = 0.0f;	  ///< Centre, X
+		float y		   = 0.0f;	  ///< Centre, Y (up)
+		float z		   = 0.0f;	  ///< Centre, Z
+		float yaw	   = 0.0f;	  ///< Rotation around Y, in radians
+		float sx	   = 1.0f;	  ///< Size along the box's own X
+		float sy	   = 1.0f;	  ///< Size along Y
+		float sz	   = 1.0f;	  ///< Size along the box's own Z
+		std::uint8_t r = 255;	  ///< Red
+		std::uint8_t g = 255;	  ///< Green
+		std::uint8_t b = 255;	  ///< Blue
 	};
 
 	/**
