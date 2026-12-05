@@ -68,7 +68,19 @@ namespace app::scripting
 					.def_readwrite("camera_controls",
 								   &Settings::cameraControls);
 
+				py::class_<Pointer>(host, "Pointer")
+					.def_readonly("valid", &Pointer::valid)
+					.def_readonly("origin_x", &Pointer::originX)
+					.def_readonly("origin_y", &Pointer::originY)
+					.def_readonly("origin_z", &Pointer::originZ)
+					.def_readonly("dir_x", &Pointer::dirX)
+					.def_readonly("dir_y", &Pointer::dirY)
+					.def_readonly("dir_z", &Pointer::dirZ)
+					.def_readonly("primary_down", &Pointer::primaryDown)
+					.def_readonly("secondary_down", &Pointer::secondaryDown);
+
 				py::class_<FrameContext>(host, "FrameContext")
+					.def_readonly("pointer", &FrameContext::pointer)
 					.def_readonly("index", &FrameContext::index)
 					.def_readonly("delta_seconds", &FrameContext::deltaSeconds)
 					.def_readonly("elapsed_seconds",

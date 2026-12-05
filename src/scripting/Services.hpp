@@ -64,6 +64,25 @@ namespace app::scripting
 	};
 
 	/**
+	 * @brief Where the user points, as a ray in world space.
+	 *
+	 * Written by the host each frame: the mouse on desktop, a controller or
+	 * hand on a headset. `valid` is false when there is no pointer, or the
+	 * host cannot compute a ray.
+	 */
+	struct Pointer {
+		bool valid		   = false;	   ///< Whether the ray fields are set
+		float originX	   = 0.0f;	   ///< Ray origin, X
+		float originY	   = 0.0f;	   ///< Ray origin, Y (up)
+		float originZ	   = 0.0f;	   ///< Ray origin, Z
+		float dirX		   = 0.0f;	   ///< Ray direction, X
+		float dirY		   = 0.0f;	   ///< Ray direction, Y
+		float dirZ		   = 0.0f;	   ///< Ray direction, Z
+		bool primaryDown   = false;	   ///< Main button (left mouse, trigger)
+		bool secondaryDown = false;	   ///< Second button (middle mouse)
+	};
+
+	/**
 	 * @brief What a script receives in `on_start`, `on_update` and
 	 * `on_shutdown`.
 	 *
@@ -71,7 +90,8 @@ namespace app::scripting
 	 * one field a script writes: the host shows it in the window.
 	 */
 	struct FrameContext {
-		std::uint64_t index	  = 0;		///< Frame number, from 0 (read-only)
+		Pointer pointer;			  ///< Pointing ray and buttons (read-only)
+		std::uint64_t index	  = 0;	  ///< Frame number, from 0 (read-only)
 		double deltaSeconds	  = 0.0;	///< Time since last frame (read-only)
 		double elapsedSeconds = 0.0;	///< Time since start (read-only)
 		std::uint64_t clicks  = 0;		///< Clicks on the button (read-only)
