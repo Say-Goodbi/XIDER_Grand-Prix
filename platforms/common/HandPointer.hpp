@@ -34,7 +34,8 @@
 namespace app::host
 {
 	/**
-	 * @brief Reads the aim ray and trigger of a controller from engine events.
+	 * @brief Reads the aim ray and the A and B buttons of a controller from
+	 * engine events.
 	 *
 	 * Wraps the event callback guillaume installed, so the UI keeps receiving
 	 * every event. Create it after the guillaume application.
@@ -49,7 +50,7 @@ namespace app::host
 		explicit HandPointer(evan::Engine &engine);
 
 		/**
-		 * @brief The latest aim ray and trigger state.
+		 * @brief The latest aim ray and the A and B buttons state.
 		 * @return A pointer whose `valid` is false until a controller moved.
 		 */
 		const scripting::Pointer &pointer() const

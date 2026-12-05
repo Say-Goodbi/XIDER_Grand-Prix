@@ -27,7 +27,7 @@
 
 #include <utility/event/hand_event.hpp>
 #include <utility/event/hand_motion_event.hpp>
-#include <utility/event/hand_trigger_event.hpp>
+#include <utility/event/hand_button_event.hpp>
 
 namespace app::host
 {
@@ -73,10 +73,17 @@ namespace app::host
 					_pointer.dirX	 = -2.0f * (x * z + w * y);
 					_pointer.dirY	 = -2.0f * (y * z - w * x);
 					_pointer.dirZ	 = -(1.0f - 2.0f * (x * x + y * y));
-				} else if (auto trigger = std::dynamic_pointer_cast<
-							   utility::event::HandTriggerEvent>(event);
-						   trigger && isPointingHand(*trigger)) {
-					_pointer.primaryDown = trigger->getValue() > 0.6f;
+				} else if (auto button = std::dynamic_pointer_cast<
+							   utility::event::HandButtonEvent>(event);
+						   button && isPointingHand(*button)) {
+					// evan reports no trigger: A and B stand in for the
+					// two clicks.
+					using Button = utility::event::HandButtonEvent::Button;
+					if (button->getButton() == Button::A) {
+						_pointer.primaryDown = button->isButtonPressed();
+					} else if (button->getButton() == Button::B) {
+						_pointer.secondaryDown = button->isButtonPressed();
+					}
 				}
 				if (previous) {
 					previous(event);

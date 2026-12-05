@@ -349,7 +349,7 @@ namespace
 		// removes its objects from the engine guillaume owns.
 		app::host::DrawListRenderer drawList(*evanEngine);
 
-		// The right controller's aim ray and trigger, for the scripts.
+		// The right controller's aim ray and A/B buttons, for the scripts.
 		app::host::HandPointer handPointer(*evanEngine);
 
 		if (scripted) {
